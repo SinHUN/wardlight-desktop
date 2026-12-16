@@ -1,0 +1,15 @@
+node_modules/
+.npm-cache/
+.tools/
+.cargo-channel.toml
+dist/
+target/
+.env
+.env.*
+!.env.example
+*.local
+*.log
+.DS_Store
+src-tauri/gen/
+.idea/
+.vscode/

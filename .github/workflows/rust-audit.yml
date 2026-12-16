@@ -1,0 +1,38 @@
+name: Audit Rust dependencies
+
+on:
+  schedule:
+    - cron: '37 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: rust-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rust-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        id: audit-tools
+        with:
+          path: |
+            ~/.cargo/bin/cargo-audit
+            ~/.cargo/bin/cargo-deny
+          key: audit-tools-${{ runner.os }}-${{ runner.arch }}-audit-0.23.0-deny-0.22.0
+      - if: steps.audit-tools.outputs.cache-hit != 'true'
+        run: cargo install cargo-audit --locked --version 0.23.0
+      - if: steps.audit-tools.outputs.cache-hit != 'true'
+        run: cargo install cargo-deny --locked --version 0.22.0
+      - run: cargo audit
+      - run: cargo deny check licenses sources

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Local Wardlight window. Files and provider requests are handled by the Rust core.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

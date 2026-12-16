@@ -1,0 +1,61 @@
+name: Build Windows Release app
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: windows-release-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: '0'
+  WARDLIGHT_LIVE_CODEX: '0'
+
+jobs:
+  desktop-release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        id: rust
+        with:
+          toolchain: stable
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target/release/.fingerprint
+            target/release/build
+            target/release/deps
+          key: desktop-release-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.rust.outputs.cachekey }}-${{ hashFiles('Cargo.lock', '**/Cargo.toml') }}
+      - run: npm ci --ignore-scripts --no-audit
+      - name: Build production executable with embedded frontend
+        run: npm run build:desktop:release
+      - name: Verify Windows executable and resources
+        shell: pwsh
+        run: ./scripts/verify-windows-release.ps1
+      - name: Verify Release assets, IPC, storage, and synthetic Windows credentials
+        run: cargo test -p wardlight-desktop --lib --release --locked --features tauri/custom-protocol
+      - name: Verify Release Codex isolation with the fake CLI
+        run: 'cargo test -p wardlight-core --test pipeline --release --locked codex_tests::'
+      - name: Verify Release API and LM Studio adapters with loopback fixtures
+        run: cargo test -p wardlight-core --test pipeline --release --locked real_http_adapter_runs_the_repository_to_saved_result_workflow -- --exact
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: wardlight-windows-release
+          path: target/release/wardlight-desktop.exe
+          if-no-files-found: error
+          compression-level: 9
+          retention-days: 3
