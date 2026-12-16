@@ -67,4 +67,4 @@ Automated checks cover Git context preparation, provider request and response ha
 
 ## License
 
-The repository currently has no open-source license.
+Wardlight is licensed under the [MIT License](LICENSE).
