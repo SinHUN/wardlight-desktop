@@ -4,6 +4,10 @@ Wardlight is an experimental Windows app that uses AI to help manual testers exp
 
 During a review or handoff, the tester needs to know what changed, which flows may be affected, and what to try first. Wardlight helps turn changes, including those made with coding assistants, into a starting point for that conversation.
 
+![Test guidance with suggested checks, result controls, and notes](wardlight_text_guidance.jpg)
+
+*Suggested checks describe what to try and what to observe. Record a result and a note as you test.*
+
 ## How the analysis works
 
 1. **Prepare the context.** Wardlight reads committed changes from the selected Git range and builds a size-limited context around the selected focus wards. The tester reviews that context and the provider destination before sending the request. [Ward types](ward-types.md)
@@ -11,6 +15,25 @@ During a review or handoff, the tester needs to know what changed, which flows m
 3. **Explore and record results.** In **Test guidance**, the tester can use each check's action and expected outcome and record a status and note. Checks with mapped features link to the **Feature map**. Saved analyses and notes can be reopened locally.
 
 For example, a change to how the application handles repeated submissions might be introduced and reverted within a range. **Each commit** lets the model examine that history for regression risks that still matter in the final behavior.
+
+<details>
+<summary>Reviewing and running an analysis</summary>
+
+![Review before sending dialog with the selected revisions, context, and provider](wardlight_analyze_review.jpg)
+
+*Review the selected Git changes, prepared context, and provider destination before approving the request.*
+
+![Analysis in progress with a cancel button](wardlight_analyzing.jpg)
+
+*Wardlight analyzes the selected changes with your testing focus in mind. You can cancel the analysis while it runs.*
+
+</details>
+
+![Feature map showing connections between affected features](warlight_feature_map.jpg)
+
+*The feature map shows how affected features relate. It helps testers spot shared behavior and choose representative scenarios, so they can focus their testing effort.*
+
+*To build the map, Wardlight asks the AI model to examine how the affected features interact and describe those relationships explicitly.*
 
 ## Run on Windows
 
